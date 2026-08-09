@@ -101,11 +101,11 @@ export default function ListingDetailPage() {
     <div className="min-h-screen bg-slate-50">
       {/* Mobile-First Hero Section */}
       <div className="relative">
-        {/* Premium Floating Back Button */}
-        <div className="absolute top-6 left-6 z-20">
+        {/* Premium Floating Back Button - Fixed positioning */}
+        <div className="absolute top-4 left-4 z-20">
           <button
             onClick={() => router.push('/listings')}
-            className="floating-ghost-button"
+            className="floating-ghost-button text-sm sm:text-base"
           >
             <ArrowLeft className="w-4 h-4 mr-2" />
             Back to Listings
@@ -146,12 +146,12 @@ export default function ListingDetailPage() {
           </div>
           
           {/* Premium Hero Content */}
-          <div className="hero-content absolute bottom-0 left-0 right-0 p-6 lg:p-12">
+          <div className="hero-content absolute bottom-0 left-0 right-0 p-6 lg:p-12 pt-20">
             <div className="max-w-6xl mx-auto">
               <div className="max-w-5xl">
                 {/* Premium Product Title */}
                 <div className="mb-8">
-                  <h1 className="text-5xl md:text-6xl lg:text-7xl font-bold text-white mb-4 leading-tight tracking-tight">
+                  <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold text-white mb-4 leading-tight tracking-tight">
                     {listing.title}
                   </h1>
                   <p className="text-xl md:text-2xl text-white/90 max-w-3xl leading-relaxed">
