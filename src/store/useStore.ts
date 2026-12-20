@@ -442,15 +442,18 @@ export const useStore = create<AppState>((set, get) => {
   updateListing: (id, updates) => {
     const listingIndex = mockListings.findIndex(l => l.id === id)
     if (listingIndex !== -1) {
-      mockListings[listingIndex] = {
-        ...mockListings[listingIndex],
+      const existing = mockListings[listingIndex]
+      if (!existing) return
+      const updated: Listing = {
+        ...existing,
         ...updates,
         updatedAt: new Date(),
       }
+      mockListings[listingIndex] = updated
       
       set({ 
         listings: mockListings.map(l => 
-          l.id === id ? mockListings[listingIndex] : l
+          l.id === id ? updated : l
         )
       })
     }
@@ -500,8 +503,10 @@ export const useStore = create<AppState>((set, get) => {
     const currentOffers = get().offers
     const offerIndex = currentOffers.findIndex(o => o.id === id)
     if (offerIndex !== -1) {
-      const updatedOffer = {
-        ...currentOffers[offerIndex],
+      const currentOffer = currentOffers[offerIndex]
+      if (!currentOffer) return
+      const updatedOffer: Offer = {
+        ...currentOffer,
         ...updates,
         updatedAt: new Date(),
       }
@@ -551,8 +556,10 @@ export const useStore = create<AppState>((set, get) => {
     const currentDeals = get().deals
     const dealIndex = currentDeals.findIndex(d => d.id === id)
     if (dealIndex !== -1) {
-      const updatedDeal = {
-        ...currentDeals[dealIndex],
+      const currentDeal = currentDeals[dealIndex]
+      if (!currentDeal) return
+      const updatedDeal: Deal = {
+        ...currentDeal,
         ...updates,
         updatedAt: new Date(),
       }
@@ -599,8 +606,10 @@ export const useStore = create<AppState>((set, get) => {
     const currentRequests = get().transportRequests
     const requestIndex = currentRequests.findIndex(r => r.id === id)
     if (requestIndex !== -1) {
-      const updatedRequest = {
-        ...currentRequests[requestIndex],
+      const currentRequest = currentRequests[requestIndex]
+      if (!currentRequest) return
+      const updatedRequest: TransportRequest = {
+        ...currentRequest,
         ...updates,
         updatedAt: new Date(),
       }
@@ -650,8 +659,10 @@ export const useStore = create<AppState>((set, get) => {
     const currentQuotes = get().transportQuotes
     const quoteIndex = currentQuotes.findIndex(q => q.id === id)
     if (quoteIndex !== -1) {
-      const updatedQuote = {
-        ...currentQuotes[quoteIndex],
+      const currentQuote = currentQuotes[quoteIndex]
+      if (!currentQuote) return
+      const updatedQuote: TransportQuote = {
+        ...currentQuote,
         ...updates,
         updatedAt: new Date(),
       }
@@ -677,8 +688,10 @@ export const useStore = create<AppState>((set, get) => {
     const currentNotifications = get().notifications
     const notificationIndex = currentNotifications.findIndex(n => n.id === id)
     if (notificationIndex !== -1) {
-      const updatedNotification = {
-        ...currentNotifications[notificationIndex],
+      const currentNotification = currentNotifications[notificationIndex]
+      if (!currentNotification) return
+      const updatedNotification: Notification = {
+        ...currentNotification,
         isRead: true
       }
       

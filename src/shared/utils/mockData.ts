@@ -51,11 +51,11 @@ export const mockUsers: User[] = [
   }
 ];
 
-export const mockListings = [
+export const mockListings: Listing[] = [
   {
     id: '1',
     sellerId: '1',
-    seller: mockUsers[0],
+    seller: mockUsers[0]!,
     product: {
       id: '1',
       name: 'Premium Maize',
@@ -90,7 +90,7 @@ export const mockListings = [
   {
     id: '2',
     sellerId: '1',
-    seller: mockUsers[0],
+    seller: mockUsers[0]!,
     product: {
       id: '2',
       name: 'Wheat Grain',
