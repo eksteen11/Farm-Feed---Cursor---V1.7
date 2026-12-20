@@ -320,7 +320,8 @@ export const useSupabaseStore = create<SupabaseAppState>()(
       // Listings
       fetchListings: async (filters?: FilterOptions) => {
         try {
-          const result = await SupabaseDatabaseService.getListings()
+          // Sellers see their own expired listings in the dashboard.
+          const result = await SupabaseDatabaseService.getListings({ includeExpired: true })
           set({ listings: result.data || [] })
         } catch (error: any) {
           set({ error: error.message })

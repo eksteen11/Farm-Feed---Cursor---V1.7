@@ -146,17 +146,21 @@ export default function ListingsPage() {
               </Card>
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {userListings.map((listing) => (
+                {userListings.map((listing) => {
+                  const isExpired = !!listing.expiresAt && new Date(listing.expiresAt).getTime() < Date.now()
+                  const statusLabel = isExpired ? 'Expired' : listing.isActive ? 'Active' : 'Inactive'
+                  const statusClass = isExpired
+                    ? 'bg-gray-100 text-gray-800'
+                    : listing.isActive
+                    ? 'bg-green-100 text-green-800'
+                    : 'bg-gray-100 text-gray-800'
+                  return (
                   <Card key={listing.id} className="hover:shadow-lg transition-shadow">
                     <CardHeader>
                       <div className="flex items-center justify-between">
                         <CardTitle className="text-lg">{listing.title}</CardTitle>
-                        <span className={`px-2 py-1 rounded-full text-xs font-medium ${
-                          listing.isActive 
-                            ? 'bg-green-100 text-green-800' 
-                            : 'bg-gray-100 text-gray-800'
-                        }`}>
-                          {listing.isActive ? 'Active' : 'Inactive'}
+                        <span className={`px-2 py-1 rounded-full text-xs font-medium ${statusClass}`}>
+                          {statusLabel}
                         </span>
                       </div>
                     </CardHeader>
@@ -198,7 +202,8 @@ export default function ListingsPage() {
                       </div>
                     </CardContent>
                   </Card>
-                ))}
+                  )
+                })}
               </div>
             )}
           </div>

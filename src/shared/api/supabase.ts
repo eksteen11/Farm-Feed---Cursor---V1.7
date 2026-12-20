@@ -100,7 +100,7 @@ export class SupabaseDatabaseService {
     // Stub implementation
   }
 
-  static async getListings() {
+  static async getListings(options: { includeExpired?: boolean } = {}) {
     try {
       // Query with user join to get real seller data
       const { data, error } = await supabase
@@ -139,10 +139,25 @@ export class SupabaseDatabaseService {
       if (!data || data.length === 0) {
         return { data: [], error: null }
       }
+
+      // Hide listings past their expiry date from public browsing.
+      // A listing with no expires_at is treated as still valid.
+      const now = Date.now()
+      const visibleListings = options.includeExpired
+        ? data
+        : data.filter((listing: any) => {
+            if (!listing.expires_at) return true
+            const expiry = new Date(listing.expires_at).getTime()
+            return Number.isNaN(expiry) || expiry >= now
+          })
+
+      if (visibleListings.length === 0) {
+        return { data: [], error: null }
+      }
       
       
       // Transform data to match frontend expectations
-      const transformedData = data.map(listing => ({
+      const transformedData = visibleListings.map(listing => ({
         id: listing.id,
         title: listing.title,
         description: listing.description,
