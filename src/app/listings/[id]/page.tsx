@@ -116,7 +116,7 @@ export default function ListingDetailPage() {
         {/* Premium Cinematic Hero Section */}
         <div className="relative h-[70vh] sm:h-[80vh] lg:h-[90vh] overflow-hidden">
           <ImageComponent
-            src={listing.images[0]}
+            src={listing.images?.[0] || ''}
             alt={listing.title}
             className="w-full h-full object-cover transform scale-105 transition-transform duration-1000 hover:scale-110"
             fallbackSrc="https://images.unsplash.com/photo-1574323347407-f5e1ad6d020b?w=1400&h=900&fit=crop"

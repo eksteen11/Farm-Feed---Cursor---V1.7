@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 
 interface ImageProps {
   src: string
@@ -14,24 +14,37 @@ interface ImageProps {
   sizes?: string
 }
 
+const DEFAULT_FALLBACK =
+  'https://images.unsplash.com/photo-1574323347407-f5e1ad6d020b?w=400&h=300&fit=crop'
+
+/**
+ * Some listings have image URLs that can never load, such as blob: links
+ * saved from a developer browser. Treat those as missing so we show the
+ * placeholder instead of a broken image icon.
+ */
+function isLoadableImageUrl(url: string): boolean {
+  if (!url) return false
+  const trimmed = url.trim()
+  if (!trimmed) return false
+  if (trimmed.startsWith('blob:')) return false
+  if (trimmed.startsWith('data:')) return false
+  return /^(https?:\/\/|\/)/i.test(trimmed)
+}
+
 const ImageComponent: React.FC<ImageProps> = ({
   src,
   alt,
   className = '',
   width,
   height,
-  fallbackSrc = 'https://images.unsplash.com/photo-1574323347407-f5e1ad6d020b?w=400&h=300&fit=crop',
+  fallbackSrc = DEFAULT_FALLBACK,
   priority = false,
   quality = 85,
   sizes = '(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw'
 }) => {
-  const [imgSrc, setImgSrc] = useState<string>(() => {
-    // If we get a cross-origin blob URL, replace it immediately with fallback to prevent console errors
-    if (typeof window !== 'undefined' && src.startsWith('blob:') && !src.startsWith(`blob:${window.location.origin}`)) {
-      return fallbackSrc
-    }
-    return src
-  })
+  const [imgSrc, setImgSrc] = useState<string>(() =>
+    isLoadableImageUrl(src) ? src : fallbackSrc
+  )
   const [hasError, setHasError] = useState(false)
   const [isLoading, setIsLoading] = useState(true)
 
@@ -41,6 +54,13 @@ const ImageComponent: React.FC<ImageProps> = ({
       setHasError(true)
     }
   }
+
+  // Re-check when the source changes (for example after listings load).
+  useEffect(() => {
+    setImgSrc(isLoadableImageUrl(src) ? src : fallbackSrc)
+    setHasError(false)
+    setIsLoading(true)
+  }, [src, fallbackSrc])
 
   // Optimize external URLs with query parameters for better performance
   const optimizedSrc = imgSrc.includes('unsplash.com') 
