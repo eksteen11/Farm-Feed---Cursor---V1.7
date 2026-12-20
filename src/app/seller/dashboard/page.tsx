@@ -307,8 +307,8 @@ export default function SellerDashboardPage() {
                     <CheckCircle className="w-5 h-5 text-green-500" />
                     <span className="font-medium">Deal #{deal.id}</span>
                     <span className={`px-2 py-1 text-xs rounded-full ${
-                      deal.status === 'confirmed' ? 'bg-green-100 text-green-800' :
-                      deal.status === 'in-transit' ? 'bg-green-100 text-green-800' :
+                      deal.status === 'payment_confirmed' ? 'bg-green-100 text-green-800' :
+                      deal.status === 'in_transit' ? 'bg-green-100 text-green-800' :
                       deal.status === 'delivered' ? 'bg-purple-100 text-purple-800' : 'bg-gray-100 text-gray-800'
                     }`}>
                       {deal.status}

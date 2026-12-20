@@ -95,6 +95,10 @@ class AuthService {
         phone: data.phone
       })
 
+      if (!newUser) {
+        return { success: false, error: 'Registration failed. Please try again.' }
+      }
+
       this.currentUser = newUser
       this.isAuthenticated = true
 

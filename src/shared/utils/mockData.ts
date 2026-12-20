@@ -1,5 +1,6 @@
 // Mock data stub - replace with Supabase queries
 import type {
+  ChatMessage,
   Deal,
   Listing,
   Message,
@@ -131,7 +132,7 @@ export const mockTransportQuotes: TransportQuote[] = [];
 export const mockBackloadListings = [];
 export const mockDashboardMetrics = [];
 export const mockMarketDepth = [];
-export const mockChatMessages: { receiverId: string; senderId: string; [key: string]: unknown }[] = [];
+export const mockChatMessages: ChatMessage[] = [];
 export const mockInvoices: { sellerId: string; [key: string]: unknown }[] = [];
 export const mockSubscriptions: Subscription[] = [];
 
