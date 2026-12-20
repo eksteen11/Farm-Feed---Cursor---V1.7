@@ -312,7 +312,7 @@ export default function TransportPage() {
           >
             View My Requests
           </Button>
-          {canUserPerformAction(currentUser, 'transport') && (
+          {currentUser && canUserPerformAction(currentUser, 'transport') && (
             <Button 
               variant="ghost" 
               size="lg"
@@ -582,7 +582,7 @@ export default function TransportPage() {
                     <Eye className="w-4 h-4 mr-2" />
                     View Details
                   </Button>
-                  {request.status === 'open' && canUserPerformAction(currentUser, 'transport') && (
+                  {request.status === 'open' && currentUser && canUserPerformAction(currentUser, 'transport') && (
                     <Button 
                       className="flex-1" 
                       size="sm"

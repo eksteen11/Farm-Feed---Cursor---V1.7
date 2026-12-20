@@ -312,6 +312,8 @@ export interface TransportRequest {
   listing?: Listing
   requesterId: string
   requester: User
+  // Set once a transporter is assigned to the load.
+  transporterId?: string
   pickupLocation: string
   deliveryLocation: string
   // Enhanced Location Information

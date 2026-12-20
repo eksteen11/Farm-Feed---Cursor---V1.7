@@ -1,31 +1,7 @@
 'use client';
 import { useState, useEffect } from 'react';
 import { Truck, MapPin, Clock, DollarSign, Package } from 'lucide-react';
-
-interface TransportRequest {
-  id: string;
-  requesterId: string;
-  transporterId?: string;
-  pickupLocation: string;
-  deliveryLocation: string;
-  quantity: number;
-  unit: string;
-  productType: string;
-  status: 'pending' | 'accepted' | 'in_transit' | 'delivered' | 'cancelled';
-  createdAt: Date;
-  budget?: number;
-  urgent: boolean;
-}
-
-interface TransportQuote {
-  id: string;
-  transportRequestId: string;
-  transporterId: string;
-  price: number;
-  estimatedDays: number;
-  status: 'pending' | 'accepted' | 'rejected';
-  createdAt: Date;
-}
+import type { TransportRequest, TransportQuote } from '@/types';
 
 interface TransportDashboardProps {
   userId?: string;
@@ -48,7 +24,7 @@ export default function TransportDashboard({ userId, userRole, requests = [], qu
     // Calculate stats from requests and quotes
     const totalRequests = requests.length;
     const activeRequests = requests.filter(r => ['open', 'quoted', 'accepted', 'in_progress'].includes(r.status)).length;
-    const completedRequests = requests.filter(r => r.status === 'completed' || r.status === 'delivered').length;
+    const completedRequests = requests.filter(r => r.status === 'completed').length;
     const pendingQuotes = quotes.filter(q => q.status === 'pending').length;
     const totalEarnings = quotes
       .filter(q => q.status === 'accepted')
@@ -125,10 +101,10 @@ export default function TransportDashboard({ userId, userRole, requests = [], qu
                 </div>
                 <div className="flex items-center space-x-2">
                   <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
-                    request.status === 'pending' ? 'bg-yellow-100 text-yellow-800' :
+                    request.status === 'open' ? 'bg-yellow-100 text-yellow-800' :
                     request.status === 'accepted' ? 'bg-green-100 text-green-800' :
-                    request.status === 'in_transit' ? 'bg-blue-100 text-blue-800' :
-                    request.status === 'delivered' ? 'bg-gray-100 text-gray-800' :
+                    request.status === 'in_progress' ? 'bg-blue-100 text-blue-800' :
+                    request.status === 'completed' ? 'bg-gray-100 text-gray-800' :
                     'bg-red-100 text-red-800'
                   }`}>
                     {request.status.replace('_', ' ')}
