@@ -99,7 +99,7 @@ export default function TornadoHero({ currentUser, onStartTrading, onRoleSelecte
   const particleCanvasRef = useRef<HTMLCanvasElement>(null)
   const controls = useAnimation()
 
-  const currentPhaseData = ANIMATION_PHASES[currentPhase]
+  const currentPhaseData = ANIMATION_PHASES[currentPhase] ?? ANIMATION_PHASES[0]!
   const totalDuration = ANIMATION_PHASES.reduce((sum, phase) => sum + phase.duration, 0)
   const currentProgress = (currentPhase / ANIMATION_PHASES.length) * 100
 
@@ -129,6 +129,7 @@ export default function TornadoHero({ currentUser, onStartTrading, onRoleSelecte
     if (isPaused || prefersReducedMotion) return
 
     const phase = ANIMATION_PHASES[currentPhase]
+    if (!phase) return
     const phaseDuration = phase.duration * 1000 // Convert to ms
     let elapsed = 0
     const interval = 16 // ~60fps

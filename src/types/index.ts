@@ -215,6 +215,20 @@ export interface Message {
 }
 
 // New: Enhanced Deal with Financial Tracking
+// Deal lifecycle from the canonical plan (section 6): payment first, then
+// fulfilment. Kept in one place so the state machine and UI agree.
+export type DealStatus =
+  | 'pending_payment'
+  | 'payment_uploaded'
+  | 'payment_confirmed'
+  | 'payment_disputed'
+  | 'goods_ready'
+  | 'transport_assigned'
+  | 'in_transit'
+  | 'delivered'
+  | 'completed'
+  | 'cancelled'
+
 export interface Deal {
   id: string
   offerId: string
@@ -226,11 +240,32 @@ export interface Deal {
   quantity: number
   deliveryType: 'ex-farm' | 'delivered'
   deliveryAddress?: string
-  status: 'pending' | 'confirmed' | 'in-transit' | 'delivered' | 'completed' | 'cancelled'
+  status: DealStatus
   createdAt: Date
   updatedAt: Date
   deliveryDate?: Date
-  paymentStatus: 'pending' | 'paid' | 'partial' | 'overdue'
+  // Payment stage mirrors the deal status while the deal is in the payment
+  // phase, then settles to paid, partial or overdue.
+  paymentStatus:
+    | 'pending'
+    | 'pending_payment'
+    | 'payment_uploaded'
+    | 'payment_confirmed'
+    | 'payment_disputed'
+    | 'paid'
+    | 'partial'
+    | 'overdue'
+  proofOfPayment?: {
+    uploadedAt: Date
+    fileUrl: string
+    reference?: string
+  }
+  stateHistory?: Array<{
+    status: DealStatus
+    timestamp: Date
+    userId?: string
+    notes?: string
+  }>
   platformFee: number // R1/ton
   transportFee?: number
   totalAmount: number

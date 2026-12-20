@@ -88,6 +88,10 @@ export default function FarmerTestimonials() {
 
   const currentTestimonial = TESTIMONIALS[currentIndex]
 
+  if (!currentTestimonial) {
+    return null
+  }
+
   useEffect(() => {
     if (isPlaying) return
     

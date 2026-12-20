@@ -1,4 +1,17 @@
 // Mock data stub - replace with Supabase queries
+import type {
+  Deal,
+  Listing,
+  Message,
+  Notification,
+  Offer,
+  Product,
+  Subscription,
+  TransportQuote,
+  TransportRequest,
+  User,
+} from '@/types'
+
 export const mockData = {
   listings: [],
   offers: [],
@@ -110,32 +123,34 @@ export const mockListings = [
     updatedAt: new Date('2024-01-14'),
   }
 ];
-export const mockOffers = [];
-export const mockDeals = [];
-export const mockNotifications = [];
-export const mockTransportRequests = [];
-export const mockTransportQuotes = [];
+export const mockOffers: Offer[] = [];
+export const mockDeals: Deal[] = [];
+export const mockNotifications: Notification[] = [];
+export const mockTransportRequests: TransportRequest[] = [];
+export const mockTransportQuotes: TransportQuote[] = [];
 export const mockBackloadListings = [];
 export const mockDashboardMetrics = [];
 export const mockMarketDepth = [];
 export const mockChatMessages: { receiverId: string; senderId: string; [key: string]: unknown }[] = [];
 export const mockInvoices: { sellerId: string; [key: string]: unknown }[] = [];
-export const mockSubscriptions = [];
+export const mockSubscriptions: Subscription[] = [];
 
-// Export mock functions for backward compatibility
-export const authenticateUser = () => null;
-export const createUser = () => null;
-export const updateUser = () => null;
-export const deleteUser = () => null;
-export const getUserById = () => null;
-export const getUserByEmail = () => null;
-export const getListingById = () => null;
-export const getOffersByListingId = () => [];
-export const getOffersByUserId = () => [];
-export const getListingsBySellerId = () => [];
-export const getDealsByUserId = () => [];
-export const getNotificationsByUserId = () => [];
-export const getTransportRequestsByUserId = () => [];
-export const getTransportQuotesByTransporterId = () => [];
-export const getListingsByCategory = () => [];
-export const getListingsByLocation = () => [];
+// Export mock functions for backward compatibility.
+// These are placeholders that return empty results; the real data comes from
+// Supabase. Signatures accept arguments so callers stay type-safe.
+export const authenticateUser = (_email?: string, _password?: string): User | null => null;
+export const createUser = (_user?: Partial<User>): User | null => null;
+export const updateUser = (_id?: string, _updates?: Partial<User>): User | null => null;
+export const deleteUser = (_id?: string): boolean => false;
+export const getUserById = (_id?: string): User | null => null;
+export const getUserByEmail = (_email?: string): User | null => null;
+export const getListingById = (_id?: string): Listing | null => null;
+export const getOffersByListingId = (_listingId?: string): Offer[] => [];
+export const getOffersByUserId = (_userId?: string): Offer[] => [];
+export const getListingsBySellerId = (_sellerId?: string): Listing[] => [];
+export const getDealsByUserId = (_userId?: string): Deal[] => [];
+export const getNotificationsByUserId = (_userId?: string): Notification[] => [];
+export const getTransportRequestsByUserId = (_userId?: string): TransportRequest[] => [];
+export const getTransportQuotesByTransporterId = (_transporterId?: string): TransportQuote[] => [];
+export const getListingsByCategory = (_category?: string): Listing[] => [];
+export const getListingsByLocation = (_location?: string): Listing[] => [];
