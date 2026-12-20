@@ -654,3 +654,38 @@ export interface MillingCalculation {
   lossKg: number
   costPerTon?: number
 }
+
+// Exchange (order book) types used by the exchange screen.
+export interface ExchangeOrder {
+  id?: string
+  listingId?: string
+  side: 'bid' | 'ask'
+  price: number
+  quantity: number
+  createdAt?: Date
+}
+
+export interface OrderBook {
+  listingId?: string
+  bids: ExchangeOrder[]
+  asks: ExchangeOrder[]
+}
+
+export interface Trade {
+  id?: string
+  listingId?: string
+  buyerId?: string
+  sellerId?: string
+  price: number
+  quantity: number
+  executedAt?: Date
+}
+
+export interface AuctionListing {
+  id?: string
+  listingId?: string
+  startingPrice: number
+  closesAt: Date
+  highestBid?: number
+  status: 'open' | 'closed' | 'cancelled'
+}

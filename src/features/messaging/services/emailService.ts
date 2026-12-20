@@ -357,8 +357,9 @@ export class EmailService {
     offerMessage: string,
     expiryDate: string,
     offerLink: string
-  ): EmailNotification {
+  ): EmailNotification | null {
     const template = emailTemplates['offer-received']
+    if (!template) return null
     const totalValue = (offerPrice * offerQuantity).toLocaleString()
     
     const variables = {
@@ -397,8 +398,9 @@ export class EmailService {
     offerQuantity: number,
     deliveryType: string,
     dealLink: string
-  ): EmailNotification {
+  ): EmailNotification | null {
     const template = emailTemplates['offer-accepted']
+    if (!template) return null
     const totalValue = (offerPrice * offerQuantity).toLocaleString()
     
     const variables = {
@@ -436,8 +438,9 @@ export class EmailService {
     offerQuantity: number,
     counterMessage: string,
     offerLink: string
-  ): EmailNotification {
+  ): EmailNotification | null {
     const template = emailTemplates['offer-countered']
+    if (!template) return null
     const totalValue = (counterPrice * offerQuantity).toLocaleString()
     
     const variables = {
