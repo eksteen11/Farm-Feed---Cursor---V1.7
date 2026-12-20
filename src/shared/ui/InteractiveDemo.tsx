@@ -55,6 +55,9 @@ export default function InteractiveDemo() {
   const [currentStep, setCurrentStep] = useState(0)
 
   const currentDemo = DEMO_STEPS[currentStep]
+  if (!currentDemo) {
+    return null
+  }
 
   const nextStep = () => {
     if (currentStep < DEMO_STEPS.length - 1) {

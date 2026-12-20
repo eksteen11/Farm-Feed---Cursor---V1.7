@@ -256,12 +256,15 @@ export default function LivingMarketplaceHero({ currentUser }: LivingMarketplace
 
   // Get active background images based on current step and active journey
   const getActiveBackgrounds = () => {
+    const firstJourney = journeys[0]
     if (activeJourney === 'all') {
       // Show first journey's background when showing all (to avoid AnimatePresence multiple children issue)
-      return [journeys[0].steps[currentStep]?.image || journeys[0].steps[0].image]
+      if (!firstJourney) return []
+      return [firstJourney.steps[currentStep]?.image || firstJourney.steps[0]?.image].filter(Boolean) as string[]
     } else {
       const journey = journeys.find(j => j.id === activeJourney)
-      return journey ? [journey.steps[currentStep]?.image || journey.steps[0].image] : []
+      if (!journey) return []
+      return [journey.steps[currentStep]?.image || journey.steps[0]?.image].filter(Boolean) as string[]
     }
   }
 

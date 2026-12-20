@@ -69,7 +69,7 @@ export default function NewHeroSection() {
     return () => cancelAnimationFrame(raf)
   }, [liveAmount])
 
-  const pulse = PULSE_ACTIVITIES[pulseIdx]
+  const pulse = PULSE_ACTIVITIES[pulseIdx] ?? PULSE_ACTIVITIES[0]!
   const PulseIcon = pulse.icon
   const bgUrl = heroImage?.url || FALLBACK_HERO
 
