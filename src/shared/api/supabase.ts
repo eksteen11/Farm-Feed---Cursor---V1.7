@@ -1,4 +1,12 @@
 import { createClient, SupabaseClient } from '@supabase/supabase-js'
+import type {
+  Listing,
+  Message,
+  Notification,
+  Offer,
+  Product,
+  User,
+} from '@/types'
 
 // Lazy initialization singleton pattern
 // This allows the client to be initialized when first accessed, not at module evaluation time
@@ -448,6 +456,358 @@ export class SupabaseDatabaseService {
     // Stub implementation
     return { data: null, error: null }
   }
+
+  // ---------------------------------------------------------------
+  // Methods the store calls. They use the tables that already exist
+  // in the database, with the same snake_case mapping as the methods
+  // above.
+  // ---------------------------------------------------------------
+
+  static async updateUser(id: string, updates: Partial<User>) {
+    try {
+      const { data, error } = await supabase
+        .from('users')
+        .update({
+          name: updates.name,
+          company: updates.company,
+          location: updates.location,
+          phone: updates.phone,
+          business_type: updates.businessType,
+          updated_at: new Date().toISOString(),
+        })
+        .eq('id', id)
+        .select()
+        .single()
+
+      if (error) return null
+      return data as unknown as User
+    } catch (error) {
+      console.error('Error updating user:', error)
+      return null
+    }
+  }
+
+  static async createListing(listing: Partial<Listing>) {
+    try {
+      const { data, error } = await supabase
+        .from('listings')
+        .insert([{
+          seller_id: listing.sellerId,
+          product_id: listing.product?.id ?? null,
+          title: listing.title,
+          description: listing.description,
+          price: listing.price,
+          currency: listing.currency ?? 'ZAR',
+          quantity: listing.quantity,
+          available_quantity: listing.availableQuantity ?? listing.quantity,
+          location: listing.location,
+          images: listing.images ?? [],
+          videos: listing.videos ?? [],
+          is_active: listing.isActive ?? true,
+          expires_at: listing.expiresAt ?? null,
+          delivery_options: listing.deliveryOptions ?? {},
+          quality_grade: listing.qualityGrade,
+          specifications: listing.specifications ?? {},
+          payment_terms: listing.paymentTerms,
+          certificates: listing.certificates ?? [],
+          lab_results: listing.labResults ?? [],
+        }])
+        .select()
+        .single()
+
+      if (error) {
+        console.error('Error creating listing:', error)
+        return null
+      }
+      return data as unknown as Listing
+    } catch (error) {
+      console.error('Error creating listing:', error)
+      return null
+    }
+  }
+
+  static async updateListing(id: string, updates: Partial<Listing>) {
+    try {
+      const { data, error } = await supabase
+        .from('listings')
+        .update({
+          title: updates.title,
+          description: updates.description,
+          price: updates.price,
+          quantity: updates.quantity,
+          available_quantity: updates.availableQuantity,
+          location: updates.location,
+          images: updates.images,
+          is_active: updates.isActive,
+          expires_at: updates.expiresAt,
+          updated_at: new Date().toISOString(),
+        })
+        .eq('id', id)
+        .select()
+        .single()
+
+      if (error) {
+        console.error('Error updating listing:', error)
+        return null
+      }
+      return data as unknown as Listing
+    } catch (error) {
+      console.error('Error updating listing:', error)
+      return null
+    }
+  }
+
+  static async deleteListing(id: string) {
+    try {
+      // Soft delete keeps the row for deal history.
+      const { error } = await supabase
+        .from('listings')
+        .update({ is_active: false, updated_at: new Date().toISOString() })
+        .eq('id', id)
+
+      if (error) {
+        console.error('Error deleting listing:', error)
+        return false
+      }
+      return true
+    } catch (error) {
+      console.error('Error deleting listing:', error)
+      return false
+    }
+  }
+
+  static async getOfferById(id: string) {
+    try {
+      const { data, error } = await supabase
+        .from('offers')
+        .select(`
+          *,
+          users!offers_buyer_id_fkey (
+            id, name, email, company, location, phone, is_verified,
+            subscription_status, fica_status, rating, total_deals,
+            total_transactions, reputation_score, business_type,
+            created_at, updated_at
+          ),
+          listings!offers_listing_id_fkey (
+            id, title, description, price, quantity, location
+          )
+        `)
+        .eq('id', id)
+        .single()
+
+      if (error || !data) return null
+
+      return {
+        ...data,
+        buyerId: data.buyer_id,
+        listingId: data.listing_id,
+        buyer: data.users,
+        listing: data.listings,
+        createdAt: new Date(data.created_at),
+        updatedAt: new Date(data.updated_at),
+        expiresAt: data.expires_at ? new Date(data.expires_at) : null,
+      } as unknown as Offer
+    } catch (error) {
+      console.error('Error fetching offer:', error)
+      return null
+    }
+  }
+
+  static async getMessages(offerId?: string) {
+    try {
+      let query = supabase
+        .from('messages')
+        .select('*')
+        .order('created_at', { ascending: true })
+
+      if (offerId) {
+        query = query.eq('offer_id', offerId)
+      }
+
+      const { data, error } = await query
+      if (error) return { data: [], error }
+
+      const messages = (data || []).map(message => ({
+        ...message,
+        offerId: message.offer_id,
+        senderId: message.sender_id,
+        receiverId: message.receiver_id,
+        messageType: message.message_type,
+        isRead: message.is_read,
+        createdAt: new Date(message.created_at),
+        updatedAt: new Date(message.updated_at),
+      })) as unknown as Message[]
+
+      return { data: messages, error: null }
+    } catch (error) {
+      console.error('Error fetching messages:', error)
+      return { data: [], error }
+    }
+  }
+
+  static async createMessage(message: Partial<Message>) {
+    try {
+      const { data, error } = await supabase
+        .from('messages')
+        .insert([{
+          offer_id: message.offerId ?? null,
+          sender_id: message.senderId,
+          receiver_id: message.receiverId,
+          message: message.message,
+          message_type: message.messageType ?? 'text',
+          is_read: message.isRead ?? false,
+        }])
+        .select()
+        .single()
+
+      if (error || !data) {
+        console.error('Error creating message:', error)
+        return null
+      }
+      return data as unknown as Message
+    } catch (error) {
+      console.error('Error creating message:', error)
+      return null
+    }
+  }
+
+  static async updateMessage(id: string, updates: Partial<Message>) {
+    try {
+      const { data, error } = await supabase
+        .from('messages')
+        .update({ is_read: updates.isRead })
+        .eq('id', id)
+        .select()
+        .single()
+
+      if (error || !data) return null
+      return data as unknown as Message
+    } catch (error) {
+      console.error('Error updating message:', error)
+      return null
+    }
+  }
+
+  static async getNotifications(userId: string) {
+    try {
+      const { data, error } = await supabase
+        .from('notifications')
+        .select('*')
+        .eq('user_id', userId)
+        .order('created_at', { ascending: false })
+
+      if (error) return { data: [], error }
+
+      const notifications = (data || []).map(notification => ({
+        ...notification,
+        userId: notification.user_id,
+        isRead: notification.is_read,
+        createdAt: new Date(notification.created_at),
+      })) as unknown as Notification[]
+
+      return { data: notifications, error: null }
+    } catch (error) {
+      console.error('Error fetching notifications:', error)
+      return { data: [], error }
+    }
+  }
+
+  static async createNotification(notification: Partial<Notification>) {
+    try {
+      const { data, error } = await supabase
+        .from('notifications')
+        .insert([{
+          user_id: notification.userId,
+          title: notification.title,
+          message: notification.message,
+          type: notification.type ?? 'info',
+          is_read: notification.isRead ?? false,
+        }])
+        .select()
+        .single()
+
+      if (error || !data) {
+        console.error('Error creating notification:', error)
+        return null
+      }
+      return data as unknown as Notification
+    } catch (error) {
+      console.error('Error creating notification:', error)
+      return null
+    }
+  }
+
+  static async updateNotification(id: string, updates: Partial<Notification>) {
+    try {
+      const { data, error } = await supabase
+        .from('notifications')
+        .update({ is_read: updates.isRead })
+        .eq('id', id)
+        .select()
+        .single()
+
+      if (error || !data) return null
+      return data as unknown as Notification
+    } catch (error) {
+      console.error('Error updating notification:', error)
+      return null
+    }
+  }
+
+  static async deleteNotification(id: string) {
+    try {
+      const { error } = await supabase
+        .from('notifications')
+        .delete()
+        .eq('id', id)
+
+      if (error) return false
+      return true
+    } catch (error) {
+      console.error('Error deleting notification:', error)
+      return false
+    }
+  }
+
+  static async getProducts() {
+    try {
+      const { data, error } = await supabase
+        .from('products')
+        .select('*')
+        .order('name', { ascending: true })
+
+      if (error) return { data: [], error }
+
+      const products = (data || []).map(product => ({
+        ...product,
+        minQuantity: product.min_quantity,
+        maxQuantity: product.max_quantity,
+        createdAt: new Date(product.created_at),
+        updatedAt: new Date(product.updated_at),
+      })) as unknown as Product[]
+
+      return { data: products, error: null }
+    } catch (error) {
+      console.error('Error fetching products:', error)
+      return { data: [], error }
+    }
+  }
+
+  static async getProductById(id: string) {
+    try {
+      const { data, error } = await supabase
+        .from('products')
+        .select('*')
+        .eq('id', id)
+        .single()
+
+      if (error || !data) return null
+      return data as unknown as Product
+    } catch (error) {
+      console.error('Error fetching product:', error)
+      return null
+    }
+  }
 }
 
 export class SupabaseAuthService {
@@ -597,6 +957,7 @@ export class SupabaseAuthService {
       return { error }
     }
   }
+
 }
 
 export class SupabaseStorageService {
