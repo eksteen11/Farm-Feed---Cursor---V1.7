@@ -27,7 +27,7 @@ export const mockData = {
 };
 
 // Export individual mock data arrays for backward compatibility
-export const mockUsers = [
+export const mockUsers: User[] = [
   {
     id: '1',
     email: 'farmer@example.com',

@@ -615,3 +615,40 @@ export const canUserPerformAction = (user: User, action: UserCapability): boolea
   const capabilities = getUserCapabilities(user)
   return capabilities.includes(action)
 }
+
+// Feed nutrition types used by the feed calculator screens.
+export type AnimalType = 'cattle' | 'pigs' | 'chickens' | 'sheep'
+
+export type AnimalGrowthStage = 'starter' | 'grower' | 'finisher' | 'maintenance'
+
+export interface NutritionalProfile {
+  proteinPct: number
+  energyMjPerKg: number
+  fibreMaxPct: number
+}
+
+export interface FeedRecipeIngredient {
+  product?: Product
+  percentage: number
+}
+
+export interface FeedRecipe {
+  id?: string
+  name?: string
+  ingredients: FeedRecipeIngredient[]
+  profile?: NutritionalProfile
+}
+
+export interface FeedCalculation {
+  dailyFeedRequirementKg: number
+  expectedDailyGainKg: number
+  totalFeedNeededKg: number
+  daysToTarget: number
+}
+
+export interface MillingCalculation {
+  inputKg: number
+  outputKg: number
+  lossKg: number
+  costPerTon?: number
+}
