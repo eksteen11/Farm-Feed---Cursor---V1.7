@@ -873,11 +873,17 @@ export class SupabaseAuthService {
 
   static async signIn(email: string, password: string) {
     try {
-      const { data, error } = await supabase.auth.signInWithPassword({
+      const { error } = await supabase.auth.signInWithPassword({
         email,
         password,
       })
-      return { user: data.user, error }
+      if (error) {
+        return { user: null, error }
+      }
+      // Return the app profile, not the bare auth record, so the store gets
+      // the same shape as getCurrentUser.
+      const user = await SupabaseDatabaseService.getCurrentUser()
+      return { user, error: null }
     } catch (error) {
       return { user: null, error }
     }

@@ -163,7 +163,7 @@ export const useSupabaseStore = create<SupabaseAppState>()(
             return true
           } else {
             set({ 
-              error: result.error || 'Login failed', 
+              error: String(result.error || 'Login failed'),
               isLoading: false 
             })
             return false
@@ -193,9 +193,13 @@ export const useSupabaseStore = create<SupabaseAppState>()(
           
           if (result.error) {
             console.error('❌ Registration error:', result.error)
-            const errorMessage = typeof result.error === 'string' 
-              ? result.error 
-              : result.error?.message || JSON.stringify(result.error) || 'Registration failed'
+            const rawError: unknown = result.error
+            const errorMessage =
+              typeof rawError === 'string'
+                ? rawError
+                : rawError && typeof rawError === 'object' && 'message' in rawError
+                ? String((rawError as { message?: unknown }).message ?? 'Registration failed')
+                : 'Registration failed'
             
             set({
               error: errorMessage,
@@ -322,7 +326,7 @@ export const useSupabaseStore = create<SupabaseAppState>()(
         try {
           // Sellers see their own expired listings in the dashboard.
           const result = await SupabaseDatabaseService.getListings({ includeExpired: true })
-          set({ listings: result.data || [] })
+          set({ listings: (result.data || []) as Listing[] })
         } catch (error: any) {
           set({ error: error.message })
         }
@@ -388,7 +392,8 @@ export const useSupabaseStore = create<SupabaseAppState>()(
 
       getListingById: async (id: string) => {
         try {
-          return await SupabaseDatabaseService.getListingById(id)
+          const result = await SupabaseDatabaseService.getListingById(id)
+          return (result.data as Listing | null) ?? null
         } catch (error: any) {
           set({ error: error.message })
           return null
@@ -399,7 +404,7 @@ export const useSupabaseStore = create<SupabaseAppState>()(
       fetchOffers: async () => {
         try {
           const result = await SupabaseDatabaseService.getOffers()
-          set({ offers: result.data || [] })
+          set({ offers: (result.data || []) as Offer[] })
         } catch (error: any) {
           set({ error: error.message })
         }
@@ -410,7 +415,7 @@ export const useSupabaseStore = create<SupabaseAppState>()(
           const newOffer = await SupabaseDatabaseService.createOffer(offer)
           
           if (newOffer) {
-            set(state => ({ offers: [...state.offers, newOffer] }))
+            set(state => ({ offers: [...state.offers, newOffer as Offer] }))
             return true
           }
           return false
@@ -422,7 +427,7 @@ export const useSupabaseStore = create<SupabaseAppState>()(
 
       updateOffer: async (id: string, updates: Partial<Offer>) => {
         try {
-          const updatedOffer = await SupabaseDatabaseService.updateOffer(id, updates)
+          const updatedOffer = (await SupabaseDatabaseService.updateOffer(id, updates)) as unknown as Offer | null
           
           if (updatedOffer) {
             set(state => ({
