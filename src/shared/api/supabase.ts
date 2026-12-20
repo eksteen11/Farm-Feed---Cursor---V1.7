@@ -6,9 +6,6 @@ let supabaseClientInstance: SupabaseClient | null = null
 let supabaseAdminClientInstance: SupabaseClient | null = null
 
 function initializeSupabaseClient(): SupabaseClient {
-  // #region agent log
-  fetch('http://127.0.0.1:7245/ingest/7a17893d-1aa4-4a1d-8bb0-e75e94da057c',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'supabase.ts:9',message:'initializeSupabaseClient called',data:{urlExists:!!process.env.NEXT_PUBLIC_SUPABASE_URL,anonExists:!!process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY},timestamp:Date.now(),sessionId:'debug-session',runId:'post-fix',hypothesisId:'A'})}).catch(()=>{});
-  // #endregion
 
   if (supabaseClientInstance) {
     return supabaseClientInstance
@@ -43,9 +40,6 @@ See SUPABASE_SETUP_GUIDE.md for detailed instructions.
     throw new Error('Supabase environment variables are required. See console for setup instructions.')
   }
 
-  // #region agent log
-  fetch('http://127.0.0.1:7245/ingest/7a17893d-1aa4-4a1d-8bb0-e75e94da057c',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'supabase.ts:42',message:'Creating Supabase client',data:{urlLength:url.length,anonLength:anon.length},timestamp:Date.now(),sessionId:'debug-session',runId:'post-fix',hypothesisId:'A'})}).catch(()=>{});
-  // #endregion
 
   supabaseClientInstance = createClient(url, anon)
   return supabaseClientInstance
@@ -141,18 +135,11 @@ export class SupabaseDatabaseService {
         return { data: [], error }
       }
       
-      // #region agent log
-      fetch('http://127.0.0.1:7245/ingest/7a17893d-1aa4-4a1d-8bb0-e75e94da057c',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'supabase.ts:142',message:'Supabase listings response',data:{hasError:!!error,errorMessage:error?.message,errorCode:(error as any)?.code,count:data?.length ?? 0},timestamp:Date.now(),sessionId:'debug-session',runId:'post-fix',hypothesisId:'H4'})}).catch(()=>{})
-      // #endregion
       
       if (!data || data.length === 0) {
         return { data: [], error: null }
       }
       
-      // #region agent log
-      const missingSellers = data.filter((listing: any) => !listing?.users).length
-      fetch('http://127.0.0.1:7245/ingest/7a17893d-1aa4-4a1d-8bb0-e75e94da057c',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'supabase.ts:148',message:'Listings fetched from Supabase',data:{count:data.length,missingSellers},timestamp:Date.now(),sessionId:'debug-session',runId:'pre-fix',hypothesisId:'H1'})}).catch(()=>{})
-      // #endregion
       
       // Transform data to match frontend expectations
       const transformedData = data.map(listing => ({
@@ -219,17 +206,10 @@ export class SupabaseDatabaseService {
         }
       }))
       
-      // #region agent log
-      const firstListing = transformedData[0]
-      fetch('http://127.0.0.1:7245/ingest/7a17893d-1aa4-4a1d-8bb0-e75e94da057c',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'supabase.ts:208',message:'Transformed listings sample',data:{hasSeller:!!firstListing?.seller,productKeys:Object.keys(firstListing?.product || {})},timestamp:Date.now(),sessionId:'debug-session',runId:'pre-fix',hypothesisId:'H2'})}).catch(()=>{})
-      // #endregion
       
       return { data: transformedData, error: null }
       
     } catch (error) {
-      // #region agent log
-      fetch('http://127.0.0.1:7245/ingest/7a17893d-1aa4-4a1d-8bb0-e75e94da057c',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'supabase.ts:226',message:'getListings threw',data:{error:String(error)},timestamp:Date.now(),sessionId:'debug-session',runId:'post-fix',hypothesisId:'H5'})}).catch(()=>{})
-      // #endregion
       console.error('Error in getListings:', error)
       return { data: [], error }
     }
@@ -265,9 +245,6 @@ export class SupabaseDatabaseService {
         .eq('is_active', true)
         .single()
 
-      // #region agent log
-      fetch('http://127.0.0.1:7245/ingest/7a17893d-1aa4-4a1d-8bb0-e75e94da057c',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'supabase.ts:248',message:'Supabase listing by id response',data:{id,hasError:!!error,errorMessage:error?.message,errorCode:(error as any)?.code,hasData:!!data},timestamp:Date.now(),sessionId:'debug-session',runId:'post-fix',hypothesisId:'H4'})}).catch(()=>{})
-      // #endregion
       
       if (error) {
         console.error('Error fetching listing by ID:', error)
@@ -278,9 +255,6 @@ export class SupabaseDatabaseService {
         return { data: null, error: null }
       }
       
-      // #region agent log
-      fetch('http://127.0.0.1:7245/ingest/7a17893d-1aa4-4a1d-8bb0-e75e94da057c',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'supabase.ts:263',message:'Listing by ID raw data',data:{id:data.id,hasUser:!!data.users},timestamp:Date.now(),sessionId:'debug-session',runId:'pre-fix',hypothesisId:'H3'})}).catch(()=>{})
-      // #endregion
       
       // Transform data to match frontend expectations
       const transformedData = {
@@ -350,9 +324,6 @@ export class SupabaseDatabaseService {
       return { data: transformedData, error: null }
       
     } catch (error) {
-      // #region agent log
-      fetch('http://127.0.0.1:7245/ingest/7a17893d-1aa4-4a1d-8bb0-e75e94da057c',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'supabase.ts:328',message:'getListingById threw',data:{id,error:String(error)},timestamp:Date.now(),sessionId:'debug-session',runId:'post-fix',hypothesisId:'H5'})}).catch(()=>{})
-      // #endregion
       console.error('Error in getListingById:', error)
       return { data: null, error }
     }

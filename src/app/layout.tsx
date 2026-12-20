@@ -32,42 +32,6 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className={inter.className}>
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `
-              window.addEventListener('error', function(e) {
-                fetch('http://127.0.0.1:7245/ingest/7a17893d-1aa4-4a1d-8bb0-e75e94da057c', {
-                  method: 'POST',
-                  headers: {'Content-Type': 'application/json'},
-                  body: JSON.stringify({
-                    location: 'global-error-handler',
-                    message: 'Uncaught JavaScript error',
-                    data: {errorMessage: e.message, errorStack: e.error?.stack, filename: e.filename, lineno: e.lineno, colno: e.colno},
-                    timestamp: Date.now(),
-                    sessionId: 'debug-session',
-                    runId: 'run1',
-                    hypothesisId: 'C'
-                  })
-                }).catch(() => {});
-              });
-              window.addEventListener('unhandledrejection', function(e) {
-                fetch('http://127.0.0.1:7245/ingest/7a17893d-1aa4-4a1d-8bb0-e75e94da057c', {
-                  method: 'POST',
-                  headers: {'Content-Type': 'application/json'},
-                  body: JSON.stringify({
-                    location: 'global-promise-rejection-handler',
-                    message: 'Unhandled promise rejection',
-                    data: {reason: e.reason?.toString(), errorStack: e.reason?.stack},
-                    timestamp: Date.now(),
-                    sessionId: 'debug-session',
-                    runId: 'run1',
-                    hypothesisId: 'C'
-                  })
-                }).catch(() => {});
-              });
-            `
-          }}
-        />
         <AppErrorBoundary>
           <QueryProvider>
             <SessionProvider>

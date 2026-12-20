@@ -145,11 +145,6 @@ interface LivingMarketplaceHeroProps {
 }
 
 export default function LivingMarketplaceHero({ currentUser }: LivingMarketplaceHeroProps) {
-  // #region agent log
-  useEffect(() => {
-    fetch('http://127.0.0.1:7245/ingest/7a17893d-1aa4-4a1d-8bb0-e75e94da057c',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'LivingMarketplaceHero.tsx:147',message:'LivingMarketplaceHero component mounted',data:{hasCurrentUser:!!currentUser},timestamp:Date.now(),sessionId:'debug-session',runId:'run1',hypothesisId:'A'})}).catch(()=>{});
-  }, [currentUser]);
-  // #endregion
 
   // State Management
   const [activeJourney, setActiveJourney] = useState<'seller' | 'buyer' | 'transporter' | 'all'>('all')
@@ -166,16 +161,10 @@ export default function LivingMarketplaceHero({ currentUser }: LivingMarketplace
 
   // Detect mobile
   useEffect(() => {
-    // #region agent log
-    fetch('http://127.0.0.1:7245/ingest/7a17893d-1aa4-4a1d-8bb0-e75e94da057c',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'LivingMarketplaceHero.tsx:162',message:'Mobile detection useEffect',data:{windowDefined:typeof window !== 'undefined'},timestamp:Date.now(),sessionId:'debug-session',runId:'run1',hypothesisId:'B'})}).catch(()=>{});
-    // #endregion
     const checkMobile = () => {
       try {
         setIsMobile(window.innerWidth < 768)
       } catch (err: any) {
-        // #region agent log
-        fetch('http://127.0.0.1:7245/ingest/7a17893d-1aa4-4a1d-8bb0-e75e94da057c',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'LivingMarketplaceHero.tsx:168',message:'checkMobile error',data:{errorMessage:err?.message},timestamp:Date.now(),sessionId:'debug-session',runId:'run1',hypothesisId:'B'})}).catch(()=>{});
-        // #endregion
       }
     }
     if (typeof window !== 'undefined') {
@@ -195,9 +184,6 @@ export default function LivingMarketplaceHero({ currentUser }: LivingMarketplace
 
   // Auto-play logic - synchronized across all journeys
   useEffect(() => {
-    // #region agent log
-    fetch('http://127.0.0.1:7245/ingest/7a17893d-1aa4-4a1d-8bb0-e75e94da057c',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'LivingMarketplaceHero.tsx:175',message:'Auto-play useEffect',data:{isAutoPlaying,isInitialLoad,currentStep,playbackSpeed},timestamp:Date.now(),sessionId:'debug-session',runId:'run1',hypothesisId:'E'})}).catch(()=>{});
-    // #endregion
     if (!isAutoPlaying || isInitialLoad) return
 
     const stepDuration = 4000 / playbackSpeed // 4 seconds per step, adjusted by speed
@@ -206,9 +192,6 @@ export default function LivingMarketplaceHero({ currentUser }: LivingMarketplace
     const advanceStep = () => {
       try {
         setCurrentStep((prev) => {
-          // #region agent log
-          fetch('http://127.0.0.1:7245/ingest/7a17893d-1aa4-4a1d-8bb0-e75e94da057c',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'LivingMarketplaceHero.tsx:185',message:'advanceStep called',data:{prev},timestamp:Date.now(),sessionId:'debug-session',runId:'run1',hypothesisId:'E'})}).catch(()=>{});
-          // #endregion
           if (prev < 2) {
             // Move to next step
             setBackgroundIntensity(0.8) // Light up on active step
@@ -224,9 +207,6 @@ export default function LivingMarketplaceHero({ currentUser }: LivingMarketplace
         }
         })
       } catch (err: any) {
-        // #region agent log
-        fetch('http://127.0.0.1:7245/ingest/7a17893d-1aa4-4a1d-8bb0-e75e94da057c',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'LivingMarketplaceHero.tsx:200',message:'advanceStep error',data:{errorMessage:err?.message},timestamp:Date.now(),sessionId:'debug-session',runId:'run1',hypothesisId:'E'})}).catch(()=>{});
-        // #endregion
       }
     }
 
@@ -287,29 +267,6 @@ export default function LivingMarketplaceHero({ currentUser }: LivingMarketplace
 
   const activeBackgrounds = getActiveBackgrounds()
 
-  // #region agent log
-  useEffect(() => {
-    if (!activeBackgrounds[0]) return
-    fetch('http://127.0.0.1:7245/ingest/7a17893d-1aa4-4a1d-8bb0-e75e94da057c',{
-      method:'POST',
-      headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({
-        location:'LivingMarketplaceHero.tsx:280',
-        message:'Background render values',
-        data:{
-          src: activeBackgrounds[0],
-          backgroundIntensity,
-          currentStep,
-          overlayOpacity: currentStep === 3 ? 0.3 : 0.35 - (backgroundIntensity - 0.6) * 0.1
-        },
-        timestamp:Date.now(),
-        sessionId:'debug-session',
-        runId:'run2',
-        hypothesisId:'BG1'
-      })
-    }).catch(()=>{})
-  }, [activeBackgrounds, backgroundIntensity, currentStep])
-  // #endregion
 
   // Explosion animation variants for CTAs
   const explosionVariants = {
@@ -432,21 +389,11 @@ export default function LivingMarketplaceHero({ currentUser }: LivingMarketplace
 
   // Journey Panel Component
   const JourneyPanel = ({ journey }: { journey: Journey }) => {
-    // #region agent log
-    useEffect(() => {
-      fetch('http://127.0.0.1:7245/ingest/7a17893d-1aa4-4a1d-8bb0-e75e94da057c',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'LivingMarketplaceHero.tsx:379',message:'JourneyPanel rendered',data:{journeyId:journey.id,currentStep,activeJourney},timestamp:Date.now(),sessionId:'debug-session',runId:'run1',hypothesisId:'A'})}).catch(()=>{});
-    }, [journey.id, currentStep, activeJourney]);
-    // #endregion
 
     const isActive = activeJourney === 'all' || activeJourney === journey.id
     const step = journey.steps[currentStep]
     const showCTA = currentStep === 3
 
-    // #region agent log
-    if (!step && !showCTA) {
-      fetch('http://127.0.0.1:7245/ingest/7a17893d-1aa4-4a1d-8bb0-e75e94da057c',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'LivingMarketplaceHero.tsx:388',message:'Missing step data',data:{journeyId:journey.id,currentStep,stepsLength:journey.steps.length},timestamp:Date.now(),sessionId:'debug-session',runId:'run1',hypothesisId:'A'})}).catch(()=>{});
-    }
-    // #endregion
 
     if (!isActive) return null
 
@@ -647,16 +594,10 @@ export default function LivingMarketplaceHero({ currentUser }: LivingMarketplace
                 willChange: 'opacity, transform, filter'
               }}
               onLoad={() => {
-                // #region agent log
-                fetch('http://127.0.0.1:7245/ingest/7a17893d-1aa4-4a1d-8bb0-e75e94da057c',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'LivingMarketplaceHero.tsx:318',message:'Background image loaded',data:{src:activeBackgrounds[0]},timestamp:Date.now(),sessionId:'debug-session',runId:'run2',hypothesisId:'BG2'})}).catch(()=>{})
-                // #endregion
               }}
               onError={(e) => {
                 const target = e.target as HTMLImageElement
                 target.style.display = 'none'
-                // #region agent log
-                fetch('http://127.0.0.1:7245/ingest/7a17893d-1aa4-4a1d-8bb0-e75e94da057c',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'LivingMarketplaceHero.tsx:326',message:'Background image error',data:{src:activeBackgrounds[0]},timestamp:Date.now(),sessionId:'debug-session',runId:'run2',hypothesisId:'BG3'})}).catch(()=>{})
-                // #endregion
               }}
             />
           )}
