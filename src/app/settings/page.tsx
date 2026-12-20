@@ -54,7 +54,7 @@ export default function SettingsPage() {
                     <row.icon className="w-4 h-4 mr-2 text-primary-600" />
                     {row.label}
                   </span>
-                  <span className="font-medium text-gray-900 capitalize">{row.value}</span>
+                  <span className={`font-medium text-gray-900 ${row.label === 'Verification' ? 'capitalize' : ''}`}>{row.value}</span>
                 </div>
               ))}
             </div>
