@@ -882,7 +882,7 @@ export class SupabaseAuthService {
       }
       // Return the app profile, not the bare auth record, so the store gets
       // the same shape as getCurrentUser.
-      const user = await SupabaseDatabaseService.getCurrentUser()
+      const user = await SupabaseAuthService.getCurrentUser()
       return { user, error: null }
     } catch (error) {
       return { user: null, error }

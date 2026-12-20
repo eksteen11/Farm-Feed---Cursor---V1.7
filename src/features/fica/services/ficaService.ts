@@ -35,7 +35,7 @@ export interface FicaVerification {
 export const mockFicaDocuments: FicaDocument[] = [
   {
     id: generateId('doc'),
-    userId: mockUsers[0].id,
+    userId: mockUsers[0]!.id,
     type: 'idDocument',
     fileName: 'ID_Document_John_Buyer.pdf',
     fileUrl: '/documents/id_document_1.pdf',
@@ -46,7 +46,7 @@ export const mockFicaDocuments: FicaDocument[] = [
   },
   {
     id: generateId('doc'),
-    userId: mockUsers[0].id,
+    userId: mockUsers[0]!.id,
     type: 'bankStatement',
     fileName: 'Bank_Statement_Standard_Bank.pdf',
     fileUrl: '/documents/bank_statement_1.pdf',
@@ -57,7 +57,7 @@ export const mockFicaDocuments: FicaDocument[] = [
   },
   {
     id: generateId('doc'),
-    userId: mockUsers[0].id,
+    userId: mockUsers[0]!.id,
     type: 'entityRegistration',
     fileName: 'Company_Registration_Demo_Feedlot.pdf',
     fileUrl: '/documents/entity_registration_1.pdf',
@@ -87,9 +87,9 @@ export class FicaService {
       user,
       status: user.ficaStatus,
       documents: userDocuments,
-      submittedAt: userDocuments[0].uploadedAt,
+      submittedAt: userDocuments[0]!.uploadedAt,
       verifiedAt: user.ficaVerifiedAt,
-      verifiedBy: userDocuments[0].verifiedBy,
+      verifiedBy: userDocuments[0]!.verifiedBy,
       complianceScore,
       riskLevel,
       notes: user.ficaStatus === 'rejected' ? 'Documents require additional verification' : undefined

@@ -478,7 +478,7 @@ export async function sendOfferNotification(
 ): Promise<boolean> {
   const service = emailService
   
-  let notification: EmailNotification
+  let notification: EmailNotification | null
   
   switch (type) {
     case 'offer-received':
@@ -530,5 +530,10 @@ export async function sendOfferNotification(
       throw new Error(`Unknown notification type: ${type}`)
   }
   
+  if (!notification) {
+    console.error(`Email template missing for ${type}`)
+    return false
+  }
+
   return await service.sendNotification(notification)
 }

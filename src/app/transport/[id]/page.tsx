@@ -288,11 +288,10 @@ export default function TransportRequestDetailPage({ params }: { params: { id: s
         {(request.status === 'accepted' || request.status === 'in_progress' || request.status === 'completed') && (
           <div className="mb-6">
             <TransportTracking 
-              request={request}
-              acceptedQuote={quotes.find(q => q.status === 'accepted')}
-              onUpdateStatus={(newStatus) => {
+              requestId={request.id}
+              onStatusUpdate={(newStatus: string) => {
                 // Update the request status
-                setRequest(prev => prev ? { ...prev, status: newStatus as any } : null)
+                setRequest(prev => prev ? { ...prev, status: newStatus as typeof prev.status } : null)
                 toast.success(`Transport status updated to ${newStatus}`)
               }}
             />
@@ -303,7 +302,7 @@ export default function TransportRequestDetailPage({ params }: { params: { id: s
         <div className="bg-white rounded-2xl shadow-card p-6 mb-6">
           <div className="flex items-center justify-between mb-6">
             <h2 className="text-xl font-semibold text-gray-900">Transport Quotes ({quotes.length})</h2>
-            {request.status === 'open' && canUserPerformAction(currentUser, 'transport') && (
+            {request.status === 'open' && currentUser && canUserPerformAction(currentUser, 'transport') && (
               <Button onClick={() => setShowQuoteForm(true)} leftIcon={<MessageSquare className="w-4 h-4" />}>
                 Submit Quote
               </Button>
@@ -314,7 +313,7 @@ export default function TransportRequestDetailPage({ params }: { params: { id: s
             <div className="text-center py-8">
               <MessageSquare className="w-12 h-12 text-gray-300 mx-auto mb-4" />
               <p className="text-gray-600 mb-4">No quotes submitted yet</p>
-              {request.status === 'open' && canUserPerformAction(currentUser, 'transport') && (
+              {request.status === 'open' && currentUser && canUserPerformAction(currentUser, 'transport') && (
                 <Button onClick={() => setShowQuoteForm(true)}>Be the First to Quote</Button>
               )}
             </div>

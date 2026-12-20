@@ -57,9 +57,9 @@ export default function TransportAnalytics() {
     { month: 'Jun', price: 9800 }
   ]
 
-  const currentPrice = priceTrends[priceTrends.length - 1].price
-  const previousPrice = priceTrends[priceTrends.length - 2].price
-  const priceChange = ((currentPrice - previousPrice) / previousPrice) * 100
+  const currentPrice = priceTrends[priceTrends.length - 1]?.price ?? 0
+  const previousPrice = priceTrends[priceTrends.length - 2]?.price ?? 0
+  const priceChange = previousPrice === 0 ? 0 : ((currentPrice - previousPrice) / previousPrice) * 100
 
   return (
     <div className="space-y-6">

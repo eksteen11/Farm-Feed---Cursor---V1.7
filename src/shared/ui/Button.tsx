@@ -2,7 +2,7 @@ import React from 'react'
 import { clsx } from 'clsx'
 
 interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
-  variant?: 'primary' | 'secondary' | 'ghost' | 'danger'
+  variant?: 'primary' | 'secondary' | 'ghost' | 'outline' | 'danger'
   size?: 'sm' | 'md' | 'lg'
   isLoading?: boolean
   leftIcon?: React.ReactNode
@@ -26,6 +26,7 @@ const Button: React.FC<ButtonProps> = ({
     primary: 'btn-primary',
     secondary: 'btn-secondary',
     ghost: 'btn-ghost',
+    outline: 'border-2 border-[#3D693D] text-[#3D693D] bg-transparent hover:bg-[#3D693D] hover:text-white focus:ring-[#3D693D] min-h-[56px] py-4 px-8 rounded-2xl transition-all duration-300',
     danger: 'bg-red-500 text-white hover:bg-red-600 focus:ring-red-500 min-h-[56px] py-4 px-8 rounded-2xl transition-all duration-300',
   }
   

@@ -9,7 +9,7 @@
 'use client'
 
 import { useState } from 'react'
-import { Button } from '@/shared/ui/Button'
+import Button from '@/shared/ui/Button'
 import { Card } from '@/shared/ui/Card'
 import { Upload, CheckCircle, XCircle, AlertCircle, FileText } from 'lucide-react'
 import type { Deal, User } from '@/types'

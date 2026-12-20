@@ -689,3 +689,33 @@ export interface AuctionListing {
   highestBid?: number
   status: 'open' | 'closed' | 'cancelled'
 }
+
+// Quote generated automatically from distance and standard rates.
+export interface AutoTransportQuote {
+  id: string
+  transportRequestId: string
+  transporterId?: string
+  price: number
+  estimatedDays: number
+  status: 'auto_generated' | 'approved' | 'modified'
+  breakdown: {
+    basePrice: number
+    fuelCost: number
+    tollFees: number
+    laborCost: number
+    overhead: number
+    margin?: number
+    total: number
+  }
+  originalAutoQuote?: {
+    price: number
+    breakdown: AutoTransportQuote['breakdown']
+  }
+  modifications?: {
+    priceAdjustment: number
+    reason?: string
+    modifiedAt: Date
+  }
+  createdAt: Date
+  updatedAt: Date
+}

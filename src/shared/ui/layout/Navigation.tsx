@@ -133,7 +133,7 @@ const Navigation: React.FC = () => {
             <div className="hidden lg:flex items-center space-x-3">
               {isAuthenticated && currentUser ? (
                 <>
-                  {currentUser && <NotificationSystem currentUser={currentUser} />}
+                  {currentUser && <NotificationSystem userId={currentUser.id} />}
                   
                   <div className="relative">
                     <button
