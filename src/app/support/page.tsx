@@ -17,7 +17,7 @@ export default function SupportPage() {
     },
     {
       question: "What are the subscription fees?",
-      answer: "We offer a simple R10/month subscription that gives you access to all trading features."
+      answer: "Farmers use Farm Feed free. Traders pay R499 a month, which unlocks unlimited listings, offers, transport requests and chat."
     },
     {
       question: "How do I arrange transport?",

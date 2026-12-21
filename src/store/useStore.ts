@@ -111,7 +111,7 @@ interface AppState {
   fetchMarketDepth: () => void
   
   // Subscription Management
-  createSubscription: (plan: 'basic' | 'premium' | 'enterprise') => Promise<boolean>
+  createSubscription: (plan: 'farmer' | 'trader') => Promise<boolean>
   updateSubscription: (subscriptionId: string, updates: any) => Promise<boolean>
   cancelSubscription: (subscriptionId: string) => Promise<boolean>
   getSubscriptionStatus: () => Promise<any>

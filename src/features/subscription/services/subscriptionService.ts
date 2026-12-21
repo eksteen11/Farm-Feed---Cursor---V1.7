@@ -3,13 +3,15 @@ import { mockSubscriptions, mockUsers } from '@/shared/utils/mockData'
 import { generateId } from '@/shared/utils/helpers'
 
 // Subscription Plans Configuration
+// Two products, matching the approved model: farmers use it free, traders pay
+// R499 a month. Anything that needs a third plan should be a decision first.
 export const SUBSCRIPTION_PLANS = {
-  free: {
-    name: 'Free',
+  farmer: {
+    name: 'Farmer',
     price: 0,
     currency: 'ZAR',
     features: {
-      listings: 1, // limited to 1 listing
+      listings: 1, // farmers list what they have, free
       offers: 3, // limited to 3 offers per month
       transportRequests: 1, // limited to 1 transport request
       transportQuotes: 2, // limited to 2 transport quotes
@@ -21,43 +23,9 @@ export const SUBSCRIPTION_PLANS = {
       backloadMatching: false
     }
   },
-  basic: {
-    name: 'Basic',
-    price: 10,
-    currency: 'ZAR',
-    features: {
-      listings: -1, // unlimited
-      offers: -1, // unlimited
-      transportRequests: -1, // unlimited
-      transportQuotes: -1, // unlimited
-      chatAccess: true,
-      analytics: false,
-      prioritySupport: false,
-      documentGeneration: false,
-      advancedRouting: false,
-      backloadMatching: false
-    }
-  },
-  premium: {
-    name: 'Premium',
-    price: 25,
-    currency: 'ZAR',
-    features: {
-      listings: -1, // unlimited
-      offers: -1, // unlimited
-      transportRequests: -1, // unlimited
-      transportQuotes: -1, // unlimited
-      chatAccess: true,
-      analytics: true,
-      prioritySupport: true,
-      documentGeneration: true,
-      advancedRouting: false,
-      backloadMatching: false
-    }
-  },
-  enterprise: {
-    name: 'Enterprise',
-    price: 50,
+  trader: {
+    name: 'Trader',
+    price: 499,
     currency: 'ZAR',
     features: {
       listings: -1, // unlimited
@@ -72,7 +40,7 @@ export const SUBSCRIPTION_PLANS = {
       backloadMatching: true
     }
   }
-}
+} as const
 
 export class SubscriptionService {
   // Get all subscriptions

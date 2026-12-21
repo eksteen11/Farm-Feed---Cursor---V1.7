@@ -149,9 +149,8 @@ export default function ProfilePage() {
 
   const getSubscriptionColor = (status: string) => {
     switch (status) {
-      case 'premium': return 'bg-gradient-to-r from-purple-500 to-pink-500 text-white'
-      case 'pro': return 'bg-gradient-to-r from-blue-500 to-cyan-500 text-white'
-      case 'free': return 'bg-gray-100 text-gray-800'
+      case 'trader': return 'bg-gradient-to-r from-[#3D693D] to-[#2A4A2A] text-white'
+      case 'farmer': return 'bg-gray-100 text-gray-800'
       default: return 'bg-gray-100 text-gray-800'
     }
   }

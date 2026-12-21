@@ -198,7 +198,7 @@ export class SupabaseDatabaseService {
           totalTransactions: listing.users.total_transactions || 0,
           reputationScore: listing.users.reputation_score || 85,
           businessType: listing.users.business_type || 'farm',
-          subscriptionStatus: listing.users.subscription_status || 'basic',
+          subscriptionStatus: listing.users.subscription_status || 'farmer',
           ficaStatus: listing.users.fica_status || 'pending'
         } : {
           id: listing.seller_id,
@@ -213,7 +213,7 @@ export class SupabaseDatabaseService {
           totalTransactions: 0,
           reputationScore: 0,
           businessType: 'farm',
-          subscriptionStatus: 'basic',
+          subscriptionStatus: 'farmer',
           ficaStatus: 'pending'
         },
         product: {
@@ -313,7 +313,7 @@ export class SupabaseDatabaseService {
           totalTransactions: data.users.total_transactions || 0,
           reputationScore: data.users.reputation_score || 85,
           businessType: data.users.business_type || 'farm',
-          subscriptionStatus: data.users.subscription_status || 'basic',
+          subscriptionStatus: data.users.subscription_status || 'farmer',
           ficaStatus: data.users.fica_status || 'pending'
         } : {
           id: data.seller_id,
@@ -328,7 +328,7 @@ export class SupabaseDatabaseService {
           totalTransactions: 0,
           reputationScore: 0,
           businessType: 'farm',
-          subscriptionStatus: 'basic',
+          subscriptionStatus: 'farmer',
           ficaStatus: 'pending'
         },
         product: {

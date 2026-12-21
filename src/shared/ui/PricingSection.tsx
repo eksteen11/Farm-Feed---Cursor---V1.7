@@ -2,7 +2,7 @@
 
 import React from 'react'
 import { Card, CardContent } from './Card'
-import { CheckCircle, Zap, Award, Crown, Building2 } from 'lucide-react'
+import { CheckCircle, Zap, Crown } from 'lucide-react'
 import Button from './Button'
 import Link from 'next/link'
 import { ArrowRight } from 'lucide-react'
@@ -13,75 +13,38 @@ interface PricingSectionProps {
 
 const pricingPlans = [
   {
-    name: 'Free',
+    name: 'Farmer',
     price: 0,
-    period: 'Forever',
+    period: 'Free forever',
     icon: Zap,
-    description: 'Perfect for trying out the platform',
+    description: 'For farmers listing what they grow',
     features: [
-      '1 active listing',
-      '3 offers per month',
-      '1 transport request/month',
-      'Basic support',
-      'Browse all listings'
+      'List your grain for sale',
+      'Receive offers from verified traders',
+      '1 transport request a month',
+      'Browse all listings',
+      'Standard support'
     ],
     cta: 'Start Free',
     popular: false,
     color: 'gray'
   },
   {
-    name: 'Basic',
-    price: 10,
+    name: 'Trader',
+    price: 499,
     period: 'per month',
-    icon: CheckCircle,
-    description: 'For active traders',
+    icon: Crown,
+    description: 'For grain traders and buyers',
     features: [
       'Unlimited listings',
       'Unlimited offers',
       'Unlimited transport requests',
       'Real-time chat access',
-      'Email support',
-      'Basic analytics'
+      'Analytics dashboard',
+      'Priority support'
     ],
     cta: 'Start Trading',
     popular: true,
-    color: 'green'
-  },
-  {
-    name: 'Premium',
-    price: 25,
-    period: 'per month',
-    icon: Award,
-    description: 'For serious traders',
-    features: [
-      'Everything in Basic',
-      'Advanced analytics dashboard',
-      'Priority support',
-      'Document management',
-      'Custom contracts',
-      'Performance insights'
-    ],
-    cta: 'Go Premium',
-    popular: false,
-    color: 'green'
-  },
-  {
-    name: 'Enterprise',
-    price: 50,
-    period: 'per month',
-    icon: Building2,
-    description: 'For large operations',
-    features: [
-      'Everything in Premium',
-      'Route optimization (AI-powered)',
-      'Backload matching',
-      'Dedicated account manager',
-      'API access',
-      'Custom integrations',
-      'Volume discounts'
-    ],
-    cta: 'Contact Sales',
-    popular: false,
     color: 'green'
   }
 ]
@@ -92,18 +55,18 @@ export default function PricingSection({ className = '' }: PricingSectionProps) 
       <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center mb-16">
           <h2 className="text-4xl md:text-5xl lg:text-6xl font-bold text-gray-900 mb-6">
-            Simple, Transparent Pricing
+            Simple, Honest Pricing
           </h2>
           <p className="text-xl text-gray-600 max-w-3xl mx-auto mb-4">
-            Start free, upgrade when you&apos;re ready. No hidden fees, cancel anytime.
+            Farmers use Farm Feed free. Traders pay R499 a month. No hidden fees, cancel anytime.
           </p>
           <div className="inline-flex items-center gap-2 px-4 py-2 bg-[#3D693D]/10 rounded-full">
             <CheckCircle className="w-5 h-5 text-[#3D693D]" />
-            <span className="text-sm font-semibold text-[#3D693D]">No credit card required to start</span>
+            <span className="text-sm font-semibold text-[#3D693D]">No credit card needed to use it as a farmer</span>
           </div>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-12">
+        <div className="grid grid-cols-1 md:grid-cols-2 max-w-4xl mx-auto gap-6 mb-12">
           {pricingPlans.map((plan) => {
             const Icon = plan.icon
             const isPopular = plan.popular
@@ -139,7 +102,7 @@ export default function PricingSection({ className = '' }: PricingSectionProps) 
                   {/* Price */}
                   <div className="mb-6">
                     <div className="flex items-baseline gap-1">
-                      <span className="text-4xl font-black text-gray-900">R{plan.price}</span>
+                      <span className="text-4xl font-black text-gray-900">{plan.price === 0 ? 'Free' : `R${plan.price}`}</span>
                       {plan.price > 0 && (
                         <span className="text-gray-600 text-sm">/{plan.period}</span>
                       )}

@@ -11,6 +11,34 @@ interface SubscriptionPlansProps {
   showCurrentPlan?: boolean
 }
 
+const FEATURE_ROWS: {
+  key: keyof (typeof SUBSCRIPTION_PLANS)[keyof typeof SUBSCRIPTION_PLANS]['features']
+  label: string
+  format: (value: number | boolean) => string
+}[] = [
+  {
+    key: 'listings',
+    label: 'Listing slots',
+    format: (v) => (v === -1 ? 'Unlimited listings' : v === 1 ? '1 listing at a time' : `${v} listings`),
+  },
+  {
+    key: 'offers',
+    label: 'Offers',
+    format: (v) => (v === -1 ? 'Unlimited offers' : `${v} offers per month`),
+  },
+  {
+    key: 'transportRequests',
+    label: 'Transport requests',
+    format: (v) => (v === -1 ? 'Unlimited transport requests' : `${v} transport request per month`),
+  },
+  { key: 'chatAccess', label: 'Chat', format: () => 'Chat access' },
+  { key: 'analytics', label: 'Analytics', format: () => 'Analytics dashboard' },
+  { key: 'prioritySupport', label: 'Priority support', format: () => 'Priority support' },
+  { key: 'documentGeneration', label: 'Document generation', format: () => 'Document generation' },
+  { key: 'advancedRouting', label: 'Advanced routing', format: () => 'Advanced routing' },
+  { key: 'backloadMatching', label: 'Backload matching', format: () => 'Backload matching' },
+]
+
 const SubscriptionPlans: React.FC<SubscriptionPlansProps> = ({ 
   onSubscribe, 
   showCurrentPlan = true 
@@ -38,7 +66,7 @@ const SubscriptionPlans: React.FC<SubscriptionPlansProps> = ({
   const getCurrentPlan = () => {
     if (!currentUser) return null
     // This would come from the user's subscription data
-    return currentUser.subscriptionStatus === 'active' ? 'basic' : null
+    return currentUser.subscriptionStatus === 'active' ? 'trader' : 'farmer'
   }
 
   const currentPlan = getCurrentPlan()
@@ -83,35 +111,35 @@ const SubscriptionPlans: React.FC<SubscriptionPlansProps> = ({
                   {plan.name}
                 </h3>
                 <div className="mb-6">
-                  <span className="text-4xl font-bold text-gray-900">
-                    R{plan.price}
-                  </span>
-                  <span className="text-gray-600">/month</span>
+                  {plan.price === 0 ? (
+                    <span className="text-4xl font-bold text-gray-900">Free</span>
+                  ) : (
+                    <>
+                      <span className="text-4xl font-bold text-gray-900">
+                        R{plan.price}
+                      </span>
+                      <span className="text-gray-600">/month</span>
+                    </>
+                  )}
                 </div>
 
                 <ul className="space-y-4 mb-8 text-left">
-                  {Object.entries(plan.features).map(([feature, value]) => (
-                    <li key={feature} className="flex items-start">
-                                        {value === true || value === -1 ? (
-                    <Check className="h-5 w-5 text-green-500 mt-0.5 mr-3 flex-shrink-0" />
-                  ) : (
-                    <X className="h-5 w-5 text-red-500 mt-0.5 mr-3 flex-shrink-0" />
-                  )}
-                      <span className="text-gray-700">
-                        {feature === 'listings' && value === -1 && 'Unlimited listings'}
-                        {feature === 'listings' && value !== -1 && `${value} listings per month`}
-                        {feature === 'offers' && value === -1 && 'Unlimited offers'}
-                        {feature === 'offers' && value !== -1 && `${value} offers per month`}
-                        {feature === 'transportRequests' && value === -1 && 'Unlimited transport requests'}
-                        {feature === 'transportRequests' && value !== -1 && `${value} transport requests per month`}
-                        {feature === 'chatAccess' && value && 'Chat access'}
-                        {feature === 'analytics' && value && 'Advanced analytics'}
-                        {feature === 'analytics' && !value && 'Basic analytics'}
-                        {feature === 'prioritySupport' && value && 'Priority support'}
-                        {feature === 'prioritySupport' && !value && 'Standard support'}
-                      </span>
-                    </li>
-                  ))}
+                  {FEATURE_ROWS.map(({ key, label, format }) => {
+                    const value = plan.features[key]
+                    const included = typeof value === 'boolean' ? value : value === -1 || value > 0
+                    return (
+                      <li key={key} className="flex items-start">
+                        {included ? (
+                          <Check className="h-5 w-5 text-green-500 mt-0.5 mr-3 flex-shrink-0" />
+                        ) : (
+                          <X className="h-5 w-5 text-red-500 mt-0.5 mr-3 flex-shrink-0" />
+                        )}
+                        <span className="text-gray-700">
+                          {included ? format(value) : `${label} not included`}
+                        </span>
+                      </li>
+                    )
+                  })}
                 </ul>
 
                 <button

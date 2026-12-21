@@ -74,7 +74,7 @@ export interface Subscription {
   id: string
   userId: string
   user: User
-  plan: 'free' | 'basic' | 'premium' | 'enterprise' // Added 'free' plan
+  plan: 'farmer' | 'trader'
   price: number
   currency: 'ZAR'
   status: 'active' | 'cancelled' | 'expired' | 'pending'
