@@ -22,6 +22,7 @@ import {
   CheckCircle,
   FileText,
   Map,
+  Briefcase,
   ChevronDown
 } from 'lucide-react'
 import NotificationSystem from '@/features/messaging/components/NotificationSystem'
@@ -183,6 +184,10 @@ const Navigation: React.FC = () => {
                             Transport
                           </Link>
                         )}
+                        <Link href="/dashboard/positions" className="flex items-center px-4 py-2 text-sm text-gray-700 hover:bg-[#3D693D]/5 hover:text-[#3D693D]" onClick={() => setIsUserMenuOpen(false)}>
+                          <Briefcase className="w-4 h-4 mr-3" />
+                          Position Board
+                        </Link>
                         <Link href="/dashboard/deals" className="flex items-center px-4 py-2 text-sm text-gray-700 hover:bg-[#3D693D]/5 hover:text-[#3D693D]" onClick={() => setIsUserMenuOpen(false)}>
                           <CheckCircle className="w-4 h-4 mr-3" />
                           Active Deals

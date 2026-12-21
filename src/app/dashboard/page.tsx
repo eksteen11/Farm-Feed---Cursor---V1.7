@@ -32,7 +32,8 @@ export default function UnifiedDashboard() {
     )
   }
 
-  const { name = "Trader", capabilities = [] } = currentUser
+  const { name = "Trader" } = currentUser
+  const capabilities = Array.isArray(currentUser.capabilities) ? currentUser.capabilities : []
 
   function handleToggleCap(cap: UserCapability) {
     // TODO: Persist to backend/store in real usage
@@ -84,6 +85,11 @@ export default function UnifiedDashboard() {
                     <Link href="/dashboard/transport"><Button className="w-full">See Transport Jobs</Button></Link>
                   )}
                 </div>
+                {cap.key === "sell" && (
+                  <div className="flex flex-row gap-4 mb-2">
+                    <Link href="/dashboard/positions"><Button variant="secondary" className="w-full">Position Board</Button></Link>
+                  </div>
+                )}
                 {/* Contextual nudge */}
                 {cap.key === "sell" && <div className="text-xs text-gray-500">Tip: FICA verification needed for listings & offers.</div>}
               </CardContent>
