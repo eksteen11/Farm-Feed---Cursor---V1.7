@@ -28,6 +28,8 @@ import {
 import {
   LIVE_PRICE_NOT_CONNECTED_MESSAGE,
   calculateMargin,
+  fetchSafexBoardFromApi,
+  type SafexBoard,
 } from '@/features/positions/priceSource'
 
 const COMMODITIES = [
@@ -63,12 +65,26 @@ export default function PositionsPage() {
   const [editingId, setEditingId] = useState<string | null>(null)
   const [form, setForm] = useState<FormState>(EMPTY_FORM)
   const [formError, setFormError] = useState<string | null>(null)
+  const [board, setBoard] = useState<SafexBoard | null>(null)
 
   useEffect(() => {
     setIsClient(true)
     getCurrentUser()
     setPositions(listPositions())
+    let cancelled = false
+    fetchSafexBoardFromApi().then((result) => {
+      if (!cancelled) setBoard(result)
+    })
+    return () => {
+      cancelled = true
+    }
   }, [])
+
+  function marketPriceFor(commodity: string) {
+    return board?.prices.find((price) => price.commodity === commodity) ?? null
+  }
+
+  const boardConnected = board?.connected === true && board.prices.length > 0
 
   const totals = useMemo(() => {
     let quantity = 0
@@ -380,17 +396,53 @@ export default function PositionsPage() {
           </Card>
         )}
 
-        {/* Live price notice */}
-        <div className="flex items-start bg-blue-50 border border-blue-200 rounded-xl px-4 py-3 mb-6">
-          <Info className="w-5 h-5 text-blue-600 mt-0.5 mr-3 flex-shrink-0" />
-          <div>
-            <p className="text-sm font-medium text-blue-900">{LIVE_PRICE_NOT_CONNECTED_MESSAGE}</p>
-            <p className="text-sm text-blue-800 mt-1">
-              Margin is worked out only from the price you type in. No market price is shown
-              until a feed is connected.
-            </p>
+        {/* Live SAFEX prices */}
+        {boardConnected && board ? (
+          <Card className="mb-6">
+            <CardHeader>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <CardTitle className="text-base">Live SAFEX prices</CardTitle>
+                <span className="text-xs text-gray-500">{board.source}</span>
+              </div>
+            </CardHeader>
+            <CardContent>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                {board.prices.map((price) => (
+                  <div
+                    key={price.commodity}
+                    className="rounded-lg border border-gray-200 bg-gray-50 px-3 py-2"
+                  >
+                    <p className="text-xs text-gray-500">
+                      {price.commodity} · {price.contract}
+                    </p>
+                    <p className="text-lg font-semibold text-gray-900">
+                      {rand(price.pricePerTonne)}/t
+                    </p>
+                    <p className="text-xs text-gray-500">traded {price.tradedAt}</p>
+                  </div>
+                ))}
+              </div>
+              <p className="text-xs text-gray-500 mt-3">
+                Nearest contract, as published by the public feed with a 15 minute delay. You still
+                type your own selling price below. These numbers are for reference and do not
+                change your margin.
+              </p>
+            </CardContent>
+          </Card>
+        ) : (
+          <div className="flex items-start bg-blue-50 border border-blue-200 rounded-xl px-4 py-3 mb-6">
+            <Info className="w-5 h-5 text-blue-600 mt-0.5 mr-3 flex-shrink-0" />
+            <div>
+              <p className="text-sm font-medium text-blue-900">
+                {board && board.message ? board.message : LIVE_PRICE_NOT_CONNECTED_MESSAGE}
+              </p>
+              <p className="text-sm text-blue-800 mt-1">
+                Margin is worked out only from the price you type in. No market price is shown
+                until the feed answers.
+              </p>
+            </div>
           </div>
-        </div>
+        )}
 
         {/* Positions */}
         {positions.length === 0 ? (
@@ -415,6 +467,7 @@ export default function PositionsPage() {
                 position.sellPricePerTonne,
                 position.quantityTonnes
               )
+              const market = marketPriceFor(position.commodity)
               return (
                 <Card key={position.id}>
                   <CardContent className="p-5">
@@ -471,6 +524,23 @@ export default function PositionsPage() {
                                   {rand(margin.marginPerTonne ?? 0)}/t
                                 </p>
                               </>
+                            )}
+                          </div>
+                          <div>
+                            <p className="text-gray-500">SAFEX now</p>
+                            {market ? (
+                              <>
+                                <p className="font-medium text-gray-900">
+                                  {rand(market.pricePerTonne)}/t
+                                </p>
+                                <p className="text-xs text-gray-500">
+                                  {market.contract} · {market.pricePerTonne >= position.costPerTonne
+                                    ? `${rand(market.pricePerTonne - position.costPerTonne)}/t above your cost`
+                                    : `${rand(position.costPerTonne - market.pricePerTonne)}/t below your cost`}
+                                </p>
+                              </>
+                            ) : (
+                              <p className="font-medium text-gray-400">No quote for this one</p>
                             )}
                           </div>
                         </div>
