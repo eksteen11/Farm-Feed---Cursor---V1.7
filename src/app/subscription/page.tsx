@@ -1,203 +1,68 @@
 'use client'
 
-import React, { useState, useEffect } from 'react'
-import { useStore } from '@/store/useStore'
-import { SubscriptionService } from '@/features/subscription/services/subscriptionService'
-import SubscriptionPlans from '@/features/subscription/components/SubscriptionPlans'
+import React, { useEffect, useState } from 'react'
+import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { formatDate } from '@/shared/utils/utils'
+import { ArrowLeft } from 'lucide-react'
+import { useSupabaseStore } from '@/store/useSupabaseStore'
+import SubscriptionPlans from '@/features/subscription/components/SubscriptionPlans'
 
-const SubscriptionPage: React.FC = () => {
-  const { currentUser, isAuthenticated } = useStore()
+export default function SubscriptionPage() {
+  const { currentUser, getCurrentUser } = useSupabaseStore()
   const router = useRouter()
-  const [isLoading, setIsLoading] = useState(false)
-  const [subscription, setSubscription] = useState<any>(null)
+  const [isClient, setIsClient] = useState(false)
 
   useEffect(() => {
-    if (!isAuthenticated) {
-      router.push('/login')
+    setIsClient(true)
+    getCurrentUser()
+  }, [getCurrentUser])
+
+  // Prices are public so anyone can see them. Picking a plan sends signed-out
+  // visitors to sign up. For signed-in users, online card activation is not
+  // connected yet, so traders are pointed to support rather than shown a fake
+  // "activated" message.
+  function handleChoosePlan(plan: 'farmer' | 'trader') {
+    if (!currentUser) {
+      router.push('/register')
       return
     }
-
-    loadUserSubscription()
-  }, [isAuthenticated, currentUser])
-
-  const loadUserSubscription = async () => {
-    if (!currentUser) return
-    
-    try {
-      const userSubscription = await SubscriptionService.getSubscriptionByUserId(currentUser.id)
-      setSubscription(userSubscription)
-    } catch (error) {
-      console.error('Failed to load subscription:', error)
+    if (plan === 'farmer') {
+      router.push('/dashboard')
+      return
     }
-  }
-
-  const handleSubscribe = async (plan: string) => {
-    if (!currentUser) return
-    
-    setIsLoading(true)
-    try {
-      // Create subscription
-      const newSubscription = await SubscriptionService.createSubscription(
-        currentUser.id, 
-        plan as any
-      )
-      
-      // Process payment (mock)
-      const paymentSuccess = await SubscriptionService.processPayment(
-        newSubscription.id, 
-        'paystack'
-      )
-      
-      if (paymentSuccess) {
-        // Update subscription status
-        await SubscriptionService.updateSubscriptionStatus(newSubscription.id, 'active')
-        
-        // Reload subscription data
-        await loadUserSubscription()
-        
-        // Show success message
-        alert('Subscription activated successfully!')
-      } else {
-        alert('Payment failed. Please try again.')
-      }
-    } catch (error) {
-      console.error('Subscription error:', error)
-      alert('Failed to create subscription. Please try again.')
-    } finally {
-      setIsLoading(false)
-    }
-  }
-
-  if (!isAuthenticated) {
-    return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="text-center">
-          <p className="text-gray-600">Please log in to view subscription plans.</p>
-        </div>
-      </div>
-    )
+    router.push('/support')
   }
 
   return (
     <div className="min-h-screen bg-gray-50">
       <div className="bg-white shadow-sm border-b">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-          <div className="flex items-center justify-between">
-            <div>
-              <h1 className="text-2xl font-bold text-gray-900">
-                Subscription Management
-              </h1>
-              <p className="text-gray-600 mt-1">
-                Manage your Farm Feed subscription and access
-              </p>
-            </div>
-            
-            {subscription && (
-              <div className="text-right">
-                <p className="text-sm text-gray-600">Current Status</p>
-                <span className={`inline-flex items-center px-3 py-1 rounded-full text-sm font-medium ${
-                  subscription.status === 'active' 
-                    ? 'bg-green-100 text-green-800' 
-                    : subscription.status === 'pending'
-                    ? 'bg-yellow-100 text-yellow-800'
-                    : 'bg-red-100 text-red-800'
-                }`}>
-                  {subscription.status.charAt(0).toUpperCase() + subscription.status.slice(1)}
-                </span>
-              </div>
-            )}
-          </div>
+          <Link
+            href="/"
+            className="inline-flex items-center text-sm text-gray-600 hover:text-primary-600 mb-3"
+          >
+            <ArrowLeft className="w-4 h-4 mr-2" />
+            Back to Home
+          </Link>
+          <h1 className="text-2xl font-bold text-gray-900">Plans & Pricing</h1>
+          <p className="text-gray-600 mt-1">
+            Farmers use Farm Feed free. Traders pay R499 a month.
+          </p>
         </div>
       </div>
 
-      <SubscriptionPlans 
-        onSubscribe={handleSubscribe}
-        showCurrentPlan={true}
-      />
+      {isClient && <SubscriptionPlans onSubscribe={handleChoosePlan} showCurrentPlan={true} />}
 
-      {subscription && (
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-          <div className="bg-white rounded-lg shadow p-6">
-            <h3 className="text-lg font-medium text-gray-900 mb-4">
-              Subscription Details
-            </h3>
-            
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <div>
-                <p className="text-sm text-gray-600">Plan</p>
-                <p className="text-lg font-medium text-gray-900 capitalize">
-                  {subscription.plan}
-                </p>
-              </div>
-              
-              <div>
-                <p className="text-sm text-gray-600">Price</p>
-                <p className="text-lg font-medium text-gray-900">
-                  R{subscription.price}/{subscription.currency}
-                </p>
-              </div>
-              
-              <div>
-                <p className="text-sm text-gray-600">Start Date</p>
-                <p className="text-lg font-medium text-gray-900">
-                  {formatDate(subscription.startDate)}
-                </p>
-              </div>
-              
-              <div>
-                <p className="text-sm text-gray-600">End Date</p>
-                <p className="text-lg font-medium text-gray-900">
-                  {formatDate(subscription.endDate)}
-                </p>
-              </div>
-              
-              <div>
-                <p className="text-sm text-gray-600">Auto-Renew</p>
-                <p className="text-lg font-medium text-gray-900">
-                  {subscription.autoRenew ? 'Yes' : 'No'}
-                </p>
-              </div>
-              
-              <div>
-                <p className="text-sm text-gray-600">Next Billing</p>
-                <p className="text-lg font-medium text-gray-900">
-                  {formatDate(subscription.nextBillingDate)}
-                </p>
-              </div>
-            </div>
-
-            <div className="mt-6 pt-6 border-t border-gray-200">
-              <h4 className="text-md font-medium text-gray-900 mb-3">Features</h4>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {Object.entries(subscription.features).map(([feature, value]) => (
-                  <div key={feature} className="flex items-center">
-                    <span className={`w-2 h-2 rounded-full mr-3 ${
-                      value === true || value === -1 ? 'bg-green-500' : 'bg-red-500'
-                    }`} />
-                    <span className="text-sm text-gray-700">
-                      {feature === 'listings' && value === -1 && 'Unlimited listings'}
-                      {feature === 'listings' && value !== -1 && `${value} listings per month`}
-                      {feature === 'offers' && value === -1 && 'Unlimited offers'}
-                      {feature === 'offers' && value !== -1 && `${value} offers per month`}
-                      {feature === 'transportRequests' && value === -1 && 'Unlimited transport requests'}
-                      {feature === 'transportRequests' && value !== -1 && `${value} transport requests per month`}
-                      {feature === 'chatAccess' && Boolean(value) && 'Chat access'}
-                      {feature === 'analytics' && Boolean(value) && 'Advanced analytics'}
-                      {feature === 'analytics' && !Boolean(value) && 'Basic analytics'}
-                      {feature === 'prioritySupport' && Boolean(value) && 'Priority support'}
-                      {feature === 'prioritySupport' && !Boolean(value) && 'Standard support'}
-                    </span>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
+      <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 pb-12">
+        <p className="text-sm text-gray-500 text-center">
+          Prices in South African Rand (ZAR). Online card activation is not connected yet. A
+          trader who wants to switch plans can{' '}
+          <Link href="/support" className="text-[#3D693D] font-medium hover:underline">
+            contact support
+          </Link>{' '}
+          and we will set it up.
+        </p>
+      </div>
     </div>
   )
 }
-
-export default SubscriptionPage

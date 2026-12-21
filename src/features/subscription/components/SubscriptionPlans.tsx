@@ -1,7 +1,7 @@
 'use client'
 
 import React, { useState } from 'react'
-import { useStore } from '@/store/useStore'
+import { useSupabaseStore } from '@/store/useSupabaseStore'
 import { SUBSCRIPTION_PLANS } from '@/features/subscription/services/subscriptionService'
 import { Check, X } from 'lucide-react'
 import { formatDate } from '@/shared/utils/utils'
@@ -43,18 +43,16 @@ const SubscriptionPlans: React.FC<SubscriptionPlansProps> = ({
   onSubscribe, 
   showCurrentPlan = true 
 }) => {
-  const { currentUser } = useStore()
+  const { currentUser } = useSupabaseStore()
   const [selectedPlan, setSelectedPlan] = useState<keyof typeof SUBSCRIPTION_PLANS | null>(null)
   const [isProcessing, setIsProcessing] = useState(false)
 
   const handleSubscribe = async (plan: keyof typeof SUBSCRIPTION_PLANS) => {
-    if (!currentUser) return
-    
+    if (!onSubscribe) return
+
     setIsProcessing(true)
     try {
-      if (onSubscribe) {
-        await onSubscribe(plan)
-      }
+      await onSubscribe(plan)
       setSelectedPlan(plan)
     } catch (error) {
       console.error('Subscription error:', error)
@@ -63,9 +61,9 @@ const SubscriptionPlans: React.FC<SubscriptionPlansProps> = ({
     }
   }
 
-  const getCurrentPlan = () => {
+  const getCurrentPlan = (): keyof typeof SUBSCRIPTION_PLANS | null => {
     if (!currentUser) return null
-    // This would come from the user's subscription data
+    // Farmers use Farm Feed free; an active subscription means the Trader plan.
     return currentUser.subscriptionStatus === 'active' ? 'trader' : 'farmer'
   }
 
@@ -157,12 +155,16 @@ const SubscriptionPlans: React.FC<SubscriptionPlansProps> = ({
                     ? 'Current Plan'
                     : isProcessing
                     ? 'Processing...'
-                    : 'Subscribe Now'}
+                    : plan.price === 0
+                    ? 'Start Free'
+                    : 'Choose Trader'}
                 </button>
 
                 {isCurrentPlan && (
                   <p className="mt-3 text-sm text-green-600">
-                    ✓ Active until {formatDate(currentUser?.subscriptionExpiry)}
+                    {currentUser?.subscriptionExpiry
+                      ? `✓ Active until ${formatDate(currentUser.subscriptionExpiry)}`
+                      : '✓ Your current plan'}
                   </p>
                 )}
               </div>
